@@ -1,6 +1,6 @@
 """Restore original chart data workbooks lost during a PPTX import/export round trip."""
 from pathlib import Path, PurePosixPath
-import sys, zipfile, posixpath
+import sys, zipfile, posixpath, json
 import xml.etree.ElementTree as ET
 from io import BytesIO
 from copy import copy
@@ -31,11 +31,12 @@ def cached_data(xml):
     return [[v.text for v in series.findall('.//c:v',NS)] for series in tree.findall('.//c:ser',NS)]
 
 def main():
-    source,draft,out=map(Path,sys.argv[1:])
+    source,draft,out=map(Path,sys.argv[1:4])
+    mapping=json.loads(sys.argv[4]) if len(sys.argv)>4 else {'6':6,'8':8,'9':9}
     with zipfile.ZipFile(source) as z:original={n:z.read(n) for n in z.namelist()}
     with zipfile.ZipFile(draft) as z:edited={n:z.read(n) for n in z.namelist()}
-    for number in (6,8,9):
-        old=chart_for_slide(original,number);new=chart_for_slide(edited,number)
+    for previous,number in mapping.items():
+        old=chart_for_slide(original,int(previous));new=chart_for_slide(edited,number)
         assert cached_data(original[old])==cached_data(edited[new]),f'Chart data changed on slide {number}'
         oldtree=ET.fromstring(original[old]);external=oldtree.find('c:externalData',NS)
         assert external is not None

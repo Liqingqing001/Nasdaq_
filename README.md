@@ -64,3 +64,7 @@ py -m pytest -q
 ## 汇报材料更新（2026-12-12）
 
 图文讲稿版PPT包含真实网站截图及15分钟原生备注。另附逐页讲稿和5分钟网站操作稿。脚本 `scripts/build_presentation_guides.py` 生成独立HTML讲稿，`scripts/revise_presentation.mjs` 使用内置演示运行时编辑原PPT。网站截图取自 `assets/presentation-screenshots/`，采集信息见该目录清单。完整PPT加实操约20分钟，总时间限制15分钟时采用10分钟PPT加5分钟实操。
+
+## 最终汇报方式
+
+采用20页PPT完成全部功能讲解，五个工作台均有实际截图，取消现场网站实操。`scripts/build_final_talk.mjs` 构建有备注版及无备注提交版，完整朗读约15分钟。`scripts/final_talk_content.json` 保存对应20页正文，备注不含操作提示。`scripts/strip_presentation_notes.py` 移除全部备注部件，并检查可见幻灯片未发生变化。课程ZIP仅包含无备注提交版，个人有备注版保留在本机最终汇报目录。
