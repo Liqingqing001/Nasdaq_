@@ -60,3 +60,7 @@ py -m pytest -q
 ## 课程成果构建
 
 运行 `py scripts/build_coursework.py` 生成自包含HTML报告和分析结果，再运行 `py scripts/package_coursework.py` 生成提交ZIP。请先安装依赖并准备通过哈希验证的真实行情缓存。PPT源码为 `scripts/build_slides.mjs`，使用Codex内置artifact-tool运行时；普通系统运行不需要此工具。
+
+## 汇报材料更新（2026-12-12）
+
+图文讲稿版PPT包含真实网站截图及15分钟原生备注。另附逐页讲稿和5分钟网站操作稿。脚本 `scripts/build_presentation_guides.py` 生成独立HTML讲稿，`scripts/revise_presentation.mjs` 使用内置演示运行时编辑原PPT。网站截图取自 `assets/presentation-screenshots/`，采集信息见该目录清单。完整PPT加实操约20分钟，总时间限制15分钟时采用10分钟PPT加5分钟实操。

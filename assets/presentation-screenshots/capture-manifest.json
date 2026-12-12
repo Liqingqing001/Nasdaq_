@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-12-12T09:09:27.023Z",
+  "url": "http://127.0.0.1:8501",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "source": "Actual Streamlit DOM screenshots; no mocked UI",
+  "cluster_k": 2,
+  "query_examples": [
+    "与苹果近一年相关性最高的前5只股票",
+    "比较苹果和微软近三个月的波动率"
+  ]
+}
