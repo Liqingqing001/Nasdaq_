@@ -5,8 +5,8 @@ import {execFileSync} from 'node:child_process';
 import {FileBlob,PresentationFile} from '@oai/artifact-tool';
 
 const root=process.env.NASDAQ_PROJECT_ROOT||process.cwd();
-const build=path.join(root,'.cache/final-talk-1212');
-const output=path.join(root,'submission/最终汇报');await fs.mkdir(output,{recursive:true});
+const build=path.join(root,process.env.NASDAQ_BUILD_DIR||'.cache/final-talk-1212');await fs.mkdir(build,{recursive:true});
+const output=path.join(root,process.env.NASDAQ_OUTPUT_DIR||'submission/最终汇报');await fs.mkdir(output,{recursive:true});
 const skill=process.env.PRESENTATION_SKILL;
 const {finalizePresentation}=await import(pathToFileURL(path.join(skill,'container_tools/artifact_tool_utils.mjs')));
 const {defineLayoutSlot,fillLayoutSlot,addSlideNumber}=await import(pathToFileURL(path.join(skill,'container_tools/native_layout_slots.mjs')));
@@ -31,17 +31,21 @@ function txt(s,text,x,y,w,h,size='18pt',color=ink,bold=false,name='Body'){
  a.text=text;a.text.style={typeface:font,fontSize:size,color,bold,insets:0};return a;
 }
 function box(s,x,y,w,h,fill='#FFFFFF'){return s.shapes.add({name:'Surface',geometry:'rect',position:{left:x,top:y,width:w,height:h},fill,line:{style:'solid',fill:'none',width:0}});}
-function point(s,t,b,x,y,w=340){txt(s,t,x,y,w,40,'21pt',red,true,'Panel heading');txt(s,b,x,y+48,w,120,'18pt');}
+function point(s,t,b,x,y,w=340,h=120){txt(s,t,x,y,w,40,'21pt',red,true,'Panel heading');txt(s,b,x,y+48,w,h,'18pt');}
 async function pic(s,name,x,y,w,h,options={}){const b=await fs.readFile(path.join(root,'assets/presentation-screenshots',name+'.png'));return s.images.add({blob:b,contentType:'image/png',alt:'网站真实功能截图 '+name,fit:'contain',position:{left:x,top:y,width:w,height:h},...options});}
 function base(i,sub,sourceLine){const s=p.slides.items[i];s.background.fill='#F5F6F8';if(i>0){s.setLayout(layout);fillLayoutSlot(s,title,content.slides[i].title);fillLayoutSlot(s,subtitle,sub);txt(s,'来源：'+sourceLine,58,664,1100,37,'10.5pt',muted,false,'Source footer');}return s;}
-let s=base(0,'','');box(s,0,0,20,720,red);txt(s,'Nasdaq Lens',70,92,1120,80,'42pt',red,true,'Title');
-txt(s,'纳斯达克股票风险收益可视化\n与中文问数系统',70,220,1120,175,'34.5pt',ink,true,'Subtitle');
-txt(s,'数据可视化技术课程项目',73,435,1100,45,'21pt',muted);txt(s,'李晴  202400702062\n深圳技术大学  2024级数据科学与大数据技术',73,520,1130,94,'19.5pt');
-s=base(1,'从整体比较到个股细节，再到模型、查询与来源核查','课程需求分析与网站实际页面');
-point(s,'分析需求','比较同一窗口的收益和风险\n发现历史特征相近的证券',58,185,400);
+let s=base(0,'','');box(s,0,0,20,720,red);
+txt(s,'数据可视化技术课程项目',58,46,550,40,'16.5pt',muted);
+txt(s,'Nasdaq Lens',58,108,550,70,'36pt',red,true,'Title');
+txt(s,'纳斯达克股票\n风险收益可视化\n与中文问数系统',58,208,540,190,'30pt',ink,true,'Subtitle');
+txt(s,'李晴  202400702062\n深圳技术大学\n2024级数据科学与大数据技术',60,424,530,118,'17.5pt');
+await pic(s,'overview',600,113,625,425);
+[['63只完整证券','共同窗口内比较风险与收益'],['5个功能工作台','从图表浏览到中文问数'],['12类报告图表','保留来源、口径与导出结果']].forEach((v,i)=>{const x=58+i*401;txt(s,v[0],x,574,375,44,'23pt',red,true,'Panel heading');txt(s,v[1],x,626,375,38,'16.5pt',muted);});
+s=base(1,'同一时间窗口内比较股票，形成可以核查的金融数据分析流程','需求设计与实际中文问数输入界面');
+await pic(s,'query-form',58,182,660,363);
+txt(s,'使用场景：学习者无需编写分析代码，\n通过筛选、看图或中文提问比较历史表现',58,571,660,72,'18pt');
 const modules=[['01 市场概览','累计收益、排名与行业比较'],['02 个股分析','价格、分布、波动与回撤'],['03 风险聚类','K值选择、分组与相关性'],['04 智能问数','中文条件、图表与CSV'],['05 数据与口径','来源、覆盖、公式与导出']];
-modules.forEach((v,i)=>{txt(s,v[0],520,181+i*88,650,38,'21pt',red,true,'Panel heading');txt(s,v[1],520,219+i*88,650,39,'17.5pt');});
-txt(s,'统一侧栏控制股票池和日期\n五个模块共用指标计算口径',58,414,400,150,'21pt');
+modules.forEach((v,i)=>{txt(s,v[0],776,179+i*88,445,38,'20pt',red,true,'Panel heading');txt(s,v[1],776,219+i*88,445,39,'17pt');});
 s=base(2,'2023—2025年历史窗口，正式比较采用63个完整证券样本','Nasdaq快照、东方财富行情与覆盖清单');
 [['101','官方快照证券代码'],['71','实际取得行情代码'],['63','完整历史分析样本']].forEach((v,i)=>{txt(s,v[0],58,184+i*139,300,66,'36pt',red,true);txt(s,v[1],58,250+i*139,350,43,'18pt');});
 await pic(s,'data-coverage',445,176,775,456);
@@ -113,14 +117,21 @@ txt(s,'公式说明与当前分析指标CSV导出',654,592,565,50,'18pt',red,tru
 s=base(17,'63个完整历史证券样本，共同研究窗口为2023—2025年','样本指标表与可复核分析结果');
 const ranking=p.slides.items[17].charts.items[0];ranking.position={left:56,top:190,width:820,height:407};
 point(s,'75.7%','区间收益中位数',917,194,300);point(s,'34.2%','年化波动中位数',917,352,300);point(s,'−35.1%','最大回撤中位数',917,510,300);
-s=base(18,'公式与页面流程验证，结论同时保留数据和模型限制','项目测试记录、页面截图及数据说明');
-point(s,'系统验证','40项既有自动测试\n收益、回撤与数据校验\n查询条件、下载和结果保留',58,198,540);
-point(s,'当前局限','行情尚未覆盖完整股票池\n参考日历与行业分类有限\n聚类描述历史，语言理解有范围',680,198,540);
-box(s,58,459,1160,151);txt(s,'改进方向',82,480,1090,38,'21pt',red,true,'Panel heading');txt(s,'补齐证券历史，引入独立交易日历与第二数据源核对，逐步扩展语言理解',82,539,1090,54,'19pt');
-s=base(19,'从公开数据到可运行网站，形成完整分析链路','课程作品文档与五个功能工作台');
-point(s,'功能成果','市场比较与个股细节\n风险聚类与中文问数\n来源追溯与指标导出',58,199,545);
-point(s,'提交材料','完整程序与真实缓存\n数据来源说明与作品文档\n课程汇报PPT',680,199,540);
-txt(s,'谢谢大家',58,536,1150,85,'36pt',red,true);
+s=base(18,'用真实测试和覆盖清单检查系统，同时说明研究结论的适用范围','源码测试输出与数据覆盖实际截图');
+txt(s,'40项自动测试通过',58,183,550,47,'25pt',red,true,'Panel heading');
+txt(s,'核心公式：收益、波动与回撤\n数据校验：非法值、代码身份和日期\n查询流程：相对时间、导出和结果保留',58,250,550,107,'17.5pt');
+await pic(s,'data-coverage',58,375,550,211);
+txt(s,'缺失与短历史均披露，未以模拟价格补齐',58,608,550,43,'16pt',muted);
+point(s,'覆盖范围限制','101个代码中取得71个的行情\n正式比较仅使用63个完整样本',676,183,545,80);
+point(s,'样本选择与统计口径','固定快照回看历史，存在选样偏差\n参考日历与自定义行业分类仍有局限',676,347,545,80);
+point(s,'下一步改进','补齐历史，多源核对与独立交易日历\n扩展表达范围，保留可核验计算',676,511,545,82);
+s=base(19,'网站功能、样本发现与课程实践形成完整成果','实际累计收益图、中文问数结果与作品文档');
+await pic(s,'cumulative',58,187,548,195);
+await pic(s,'query-result',58,404,548,181);
+point(s,'完成了什么','五模块覆盖整体比较、个股观察、\n风险分组、中文查询和数据核查',666,181,550,80);
+point(s,'分析得到什么','样本收益中位数75.7%，同时保留风险维度\nK=2的轮廓系数约0.489，分组用于历史描述',666,330,550,80);
+point(s,'课程实践收获','将数据清洗、建模与可视化接成流程\n用真实数据、明确口径和测试支撑解释',666,479,550,74);
+txt(s,'谢谢聆听，欢迎指正',58,609,1160,48,'25pt',red,true);
 for(const page of p.slides.items)for(const chart of page.charts.items){chart.xAxis.textStyle={typeface:font,fontSize:'13.5pt',color:muted};chart.yAxis.textStyle={typeface:font,fontSize:'13.5pt',color:muted};}
 // The presenter reads every word in this pane. No stage directions or source list.
 for(let i=0;i<20;i++){p.slides.items[i].speakerNotes.text=content.slides[i].speech;p.slides.items[i].speakerNotes.setVisible(true);}
@@ -128,7 +139,7 @@ const draft=path.join(build,'complete-draft.pptx');await(await PresentationFile.
 const portable=path.join(build,'complete-with-workbooks.pptx');
 execFileSync(process.env.ARTIFACT_PYTHON,[path.join(root,'scripts/preserve_chart_workbooks.py'),source,draft,portable,JSON.stringify({'6':18,'8':11,'9':12})],{stdio:'inherit'});
 for(let i=0;i<20;i++){const b=await p.export({slide:p.slides.items[i],format:'png',scale:1});await fs.writeFile(path.join(build,`slide-${i+1}.png`),new Uint8Array(await b.arrayBuffer()));}
-const options={workspaceDir:root,pythonExecutable:process.env.ARTIFACT_PYTHON,integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),layoutArgs:['--expected-slide-size-emu','12192000,6858000','--cover-role','preserve'],sourcePresentationPath:source,requestedSlideCount:20,requiredNativeChartOwnerSlides:[11,12,18],fontPolicy:{basis:'design',families:[font]},verifyArtifactToolImport:true};
+const options={workspaceDir:root,pythonExecutable:process.env.ARTIFACT_PYTHON,integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),layoutArgs:['--expected-slide-size-emu','12192000,6858000','--cover-role','explicit_hybrid','--allow-cover-chart'],coverExhibitRequestQuote:'第一页第二页和最后两页没有图片 没有图片你也不丰富文字',sourcePresentationPath:source,requestedContentSlideCount:19,requiredNativeChartOwnerSlides:[11,12,18],fontPolicy:{basis:'design',families:[font]},verifyArtifactToolImport:true};
 const finalWithNotes=path.join(output,'202400702062-李晴-课程汇报-有备注版.pptx');
 console.log(await finalizePresentation({...options,candidatePath:portable,finalPath:finalWithNotes,receiptPath:path.join(build,'with-notes-final-validation.json')}));
 const teacherDraft=path.join(build,'teacher-no-notes.pptx');

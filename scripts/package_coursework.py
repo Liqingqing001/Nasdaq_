@@ -32,6 +32,7 @@ def main():
 '''
     (OUT/'提交与演示说明.md').write_text(guide,encoding='utf-8')
     def include(file):
+        if not file.is_file() or '__pycache__' in file.parts or file.suffix=='.pyc':return False
         if (OUT/'最终汇报/202400702062-李晴-课程汇报-无备注提交版.pptx').exists():
             if file.suffix=='.pptx':return file.parent==OUT/'最终汇报' and file.name.endswith('无备注提交版.pptx')
             if file.name in ['202400702062-李晴-PPT逐页讲稿-15分钟.html','PPT逐页讲稿-15分钟.md','202400702062-李晴-网站功能演示稿.html','网站功能演示稿.md','答辩准备.md']:return False
